@@ -3,7 +3,6 @@ import fs from "fs";
 import path from "path";
 import { DatabaseSync } from "node:sqlite";
 import { seeds } from "@/data/products";
-import { writeProductArt } from "./art";
 import { DEMO_ADMIN, DEMO_CUSTOMER } from "./demo-accounts";
 import { hashPassword } from "./password";
 import type { Product, Review } from "./types";
@@ -35,6 +34,7 @@ export function getDb() {
   next.exec("PRAGMA foreign_keys = ON");
   migrate(next);
   seed(next);
+  useCatalogPhotos(next);
   db = next;
   return next;
 }
@@ -157,10 +157,18 @@ function migrate(database: DatabaseSync) {
   `);
 }
 
+function useCatalogPhotos(database: DatabaseSync) {
+  const rows = database.prepare("SELECT id, image FROM products WHERE image LIKE '%.svg'").all() as { id: number; image: string }[];
+  const update = database.prepare("UPDATE products SET image = ? WHERE id = ?");
+  for (const row of rows) {
+    const next = row.image.replace(/\.svg$/, ".jpg");
+    if (fs.existsSync(path.join(process.cwd(), "public", next))) update.run(next, row.id);
+  }
+}
+
 function seed(database: DatabaseSync) {
   const count = database.prepare("SELECT COUNT(*) AS n FROM products").get() as { n: number };
   if (count.n === 0) {
-    if (process.env.RB_WRITE_ASSETS !== "0" && !process.env.VITEST) writeProductArt(seeds);
     const insert = database.prepare(`INSERT INTO products (
       slug, section, category, styles, audience, name_en, name_hi, name_te,
       description_en, description_hi, description_te, price_paise, mrp_paise,
@@ -170,7 +178,7 @@ function seed(database: DatabaseSync) {
     database.exec("BEGIN");
     try {
       seeds.forEach((seedProduct, index) => {
-        const image = `/assets/products/${seedProduct.section}/${seedProduct.slug}.svg`;
+        const image = `/assets/products/${seedProduct.section}/${seedProduct.slug}.jpg`;
         const info = insert.run(
           seedProduct.slug,
           seedProduct.section,

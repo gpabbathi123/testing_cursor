@@ -18,7 +18,7 @@ Open http://localhost:3000.
 ```bash
 npm test
 npm run typecheck
-npm run assets   # rewrite the placeholder SVGs
+npm run assets   # redraw the fallback garment sketches used only for products added in the admin desk
 ```
 
 The database is created on first launch at `data/rangbaaz.sqlite`. Delete that file to reseed the catalog and demo accounts. Optional settings are in `.env.example`. Copy it to `.env.local` only if you want to override them. Do not commit `.env.local`.
@@ -62,7 +62,7 @@ A guest cart is tied to an httpOnly cookie. Logging in merges it into the accoun
 
 ## Imagery
 
-Every product picture under `public/assets/products/{men,women,kids}/` is a labeled SVG illustration of a garment, not a photograph. Alt text on each image says it is a placeholder and not a photograph. No pictures of real or synthetic people were generated. A full photographic catalog is still missing.
+Every catalog picture under `public/assets/products/{men,women,kids}/` is an original studio photograph of the garment on a plain background. The clothes are empty: no model, and no picture taken from another shop. Alt text names the garment, colour, and fabric. A product added later from the admin desk still gets a simple sketch until a photo is supplied.
 
 ## Notes
 

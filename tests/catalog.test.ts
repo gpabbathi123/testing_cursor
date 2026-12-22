@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { seeds } from "../data/products";
-import { renderProductSvg } from "../lib/art";
+import fs from "fs";
 import { productAlt } from "../lib/alt";
 import { copyKeys, copyRow, FAQ } from "../lib/i18n";
 import { splitGst } from "../lib/gst";
@@ -16,12 +16,11 @@ describe("catalog", () => {
     }
   });
 
-  it("writes a labeled placeholder for every style", () => {
+  it("ships a studio catalog photo for every style", () => {
     for (const product of seeds) {
-      const svg = renderProductSvg(product);
-      expect(svg).toContain("PLACEHOLDER ILLUSTRATION");
-      expect(svg.toLowerCase()).toContain("not a photograph");
-      expect(productAlt("en", product.name.en, product.colors[0].name.en, product.fabric)).toContain("Not a photograph");
+      const file = `public/assets/products/${product.section}/${product.slug}.jpg`;
+      expect(fs.existsSync(file)).toBe(true);
+      expect(productAlt("en", product.name.en, product.colors[0].name.en, product.fabric)).toContain("Studio catalog photo");
     }
   });
 });
@@ -87,7 +86,7 @@ describe("filters", () => {
       stock: seed.stock,
       badge: seed.badge ?? null,
       active: true,
-      image: `/assets/products/${seed.section}/${seed.slug}.svg`,
+      image: `/assets/products/${seed.section}/${seed.slug}.jpg`,
     }));
     const wedding = queryProducts(products, {
       section: "men",
