@@ -65,7 +65,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
             <div><dt className="text-muted">{t(lang, "product.region")}</dt><dd>{t(lang, `region.${product.region}`)}</dd></div>
             <div className="col-span-2"><dt className="text-muted">{t(lang, "product.occasion")}</dt><dd>{product.occasions.map((item) => t(lang, `occasion.${item}`)).join(", ")}</dd></div>
           </dl>
-          <p className="mt-3 text-sm font-bold">{t(lang, "product.placeholder")}</p>
+          {product.image.endsWith(".svg") ? <p className="mt-3 text-sm font-bold">{t(lang, "product.placeholder")}</p> : null}
           <div className="mt-4">
             <BuyBox product={card} />
           </div>
